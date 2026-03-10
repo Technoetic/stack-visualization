@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스택(Stack) - 대중 앱에서의 사용 사례</title>
+  <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1a1a2e;
+  color: #eaeaea;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.app-header {
+  text-align: center;
+  padding: 30px 20px;
+  margin-bottom: 20px;
+}
+
+.app-header h1 {
+  font-size: 2.5rem;
+  background: linear-gradient(135deg, #4ecca3, #3498db);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+}
+
+.app-subtitle {
+  font-size: 1.1rem;
+  color: #aaa;
+  margin-bottom: 15px;
+}
+
+.app-intro {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 15px 25px;
+  display: inline-block;
+  border-left: 4px solid #4ecca3;
+}
+
+.app-intro p {
+  font-size: 1rem;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
+  color: #999;
+  border-top: 1px solid #333;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  color: #fff;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-push {
+  background: #4ecca3;
+  color: #1a1a2e;
+}
+
+.btn-pop {
+  background: #d93651;
+  color: #fff;
+}
+
+.btn-peek {
+  background: #2471a3;
+  color: #fff;
+}
+
+.btn-clear {
+  background: #555;
+}
+
+.btn-browser {
+  background: #0f3460;
+}
+
+.btn-link {
+  background: #16213e;
+  border: 1px solid #333;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+
+.btn-link:hover {
+  border-color: #4ecca3;
+}
+
+input[type="text"] {
+  padding: 8px 12px;
+  border: 2px solid #333;
+  border-radius: 6px;
+  background: #16213e;
+  color: #eaeaea;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="text"]:focus {
+  border-color: #4ecca3;
+}
+
+</style>
+  <style>
+.stack-visualizer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 200px;
+}
+
+.stack-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #4ecca3;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.stack-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 200px;
+  border: 2px dashed #333;
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(15, 52, 96, 0.3);
+}
+
+.stack-block {
+  width: 90%;
+  padding: 10px 15px;
+  margin: 3px 0;
+  background: #16213e;
+  border: 1px solid #333;
+  border-left: 4px solid #4ecca3;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.stack-block-top {
+  background: #1a2a4e;
+  border-color: #4ecca3;
+  box-shadow: 0 0 10px rgba(78, 204, 163, 0.2);
+}
+
+.stack-top-arrow {
+  font-size: 0.75rem;
+  color: #4ecca3;
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.stack-empty {
+  color: #aaa;
+  font-style: italic;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.stack-highlight {
+  background: #2a3a5e !important;
+  border-color: #e6a23c !important;
+  box-shadow: 0 0 15px rgba(230, 162, 60, 0.3) !important;
+}
+
+.stack-wrapper {
+  flex: 1;
+  min-width: 180px;
+}
+
+.stacks-dual {
+  display: flex;
+  gap: 20px;
+}
+
+</style>
+  <style>
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #333;
+  padding-bottom: 0;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #888;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 8px 8px 0 0;
+}
+
+.tab-btn:hover {
+  color: #ccc;
+  background: rgba(78, 204, 163, 0.05);
+}
+
+.tab-btn-active {
+  color: #4ecca3;
+  border-bottom-color: #4ecca3;
+  background: rgba(78, 204, 163, 0.1);
+}
+
+.tab-content {
+  animation: fadeIn 0.3s ease;
+}
+
+.demo-section {
+  min-height: 400px;
+}
+
+</style>
+  <style>
+.demo-layout {
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+}
+
+.demo-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-panel-left {
+  flex: 1.2;
+}
+
+.demo-panel-right {
+  flex: 0.8;
+  position: sticky;
+  top: 20px;
+}
+
+.demo-description {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-left: 4px solid #3498db;
+}
+
+.demo-description h3 {
+  font-size: 1.2rem;
+  color: #4ecca3;
+  margin-bottom: 8px;
+}
+
+.demo-description p {
+  font-size: 0.9rem;
+  color: #bbb;
+}
+
+.demo-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+  align-items: center;
+}
+
+.demo-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.demo-log {
+  background: #0d1117;
+  border-radius: 8px;
+  padding: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 15px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.85rem;
+}
+
+.log-entry {
+  padding: 4px 8px;
+  border-bottom: 1px solid #1a1a2e;
+  color: #aaa;
+}
+
+.log-entry:first-child {
+  color: #eaeaea;
+  font-weight: 500;
+}
+
+/* Browser Demo */
+.browser-ui {
+  background: #16213e;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  border: 1px solid #333;
+}
+
+.browser-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  background: #0f3460;
+  align-items: center;
+}
+
+.browser-url {
+  flex: 1;
+  min-width: 100px;
+}
+
+.browser-page {
+  padding: 30px;
+  text-align: center;
+  font-size: 1.5rem;
+  color: #4ecca3;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* Undo/Redo Demo */
+.undo-canvas {
+  background: #16213e;
+  border-radius: 10px;
+  padding: 20px;
+  min-height: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #333;
+}
+
+.canvas-shape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  font-size: 2rem;
+  transition: all 0.3s ease;
+}
+
+.canvas-empty {
+  color: #555;
+  font-style: italic;
+}
+
+/* Call Stack Demo */
+.code-display {
+  background: #0d1117;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.9rem;
+  border: 1px solid #333;
+}
+
+.code-line {
+  display: flex;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.code-line-active {
+  background: rgba(78, 204, 163, 0.15);
+  border-left: 3px solid #4ecca3;
+}
+
+.line-num {
+  color: #555;
+  min-width: 30px;
+  user-select: none;
+  text-align: right;
+  padding-right: 12px;
+}
+
+.line-code {
+  color: #c9d1d9;
+}
+
+.step-progress {
+  text-align: center;
+  padding: 8px;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .demo-layout {
+    flex-direction: column;
+  }
+  .demo-panel-right {
+    position: static;
+  }
+  .stacks-dual {
+    flex-direction: column;
+  }
+}
+
+</style>
+  <style>
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(78, 204, 163, 0.2); }
+  50% { box-shadow: 0 0 20px rgba(78, 204, 163, 0.5); }
+}
+
+.stack-push-anim {
+  animation: slideDown 0.3s ease forwards;
+}
+
+.stack-pop-anim {
+  animation: slideUp 0.3s ease forwards;
+}
+
+.stack-highlight {
+  animation: pulse 0.8s ease infinite;
+}
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <h1>스택 (Stack)</h1>
+      <p class="app-subtitle">알고리즘 자료구조의 핵심 — 대중 앱에서의 실제 사용 사례</p>
+      <div class="app-intro">
+        <p><strong>LIFO</strong> (Last In, First Out) — 마지막에 넣은 것이 가장 먼저 나오는 자료구조</p>
+      </div>
+    </header>
+
+    <div id="tab-container">
+      <section id="basic-demo" class="demo-section"></section>
+      <section id="browser-demo" class="demo-section"></section>
+      <section id="undo-redo-demo" class="demo-section"></section>
+      <section id="callstack-demo" class="demo-section"></section>
+    </div>
+
+    <footer class="app-footer">
+      <p>스택(Stack) 자료구조 시각화 학습 도구</p>
+    </footer>
+  </div>
+
+  <script>
+class Stack {
+  constructor(maxSize = 10) {
+    this._items = [];
+    this._maxSize = maxSize;
+  }
+  push(item) { if (this.isFull()) return false; this._items.push(item); return true; }
+  pop() { if (this.isEmpty()) return null; return this._items.pop(); }
+  peek() { if (this.isEmpty()) return null; return this._items[this._items.length - 1]; }
+  isEmpty() { return this._items.length === 0; }
+  isFull() { return this._items.length >= this._maxSize; }
+  size() { return this._items.length; }
+  toArray() { return [...this._items]; }
+  clear() { this._items = []; }
+}
+
+</script>
+  <script>
+class StackVisualizer {
+  constructor(containerEl, options = {}) {
+    this._container = containerEl;
+    this._options = {
+      blockHeight: 40,
+      animationDuration: 300,
+      pushColor: '#4ecca3',
+      popColor: '#e94560',
+      labelText: 'Stack',
+      ...options
+    };
+    this._container.classList.add('stack-visualizer');
+    this._labelEl = document.createElement('div');
+    this._labelEl.className = 'stack-label';
+    this._labelEl.textContent = this._options.labelText;
+    this._stackEl = document.createElement('div');
+    this._stackEl.className = 'stack-container';
+    this._topIndicator = document.createElement('div');
+    this._topIndicator.className = 'stack-top-indicator';
+    this._topIndicator.textContent = '← Top';
+    this._container.appendChild(this._labelEl);
+    this._container.appendChild(this._stackEl);
+    this._emptyMsg = document.createElement('div');
+    this._emptyMsg.className = 'stack-empty';
+    this._emptyMsg.textContent = '(비어있음)';
+  }
+
+  render(stack) {
+    this._stackEl.innerHTML = '';
+    const items = stack.toArray();
+    if (items.length === 0) {
+      this._stackEl.appendChild(this._emptyMsg);
+      return;
+    }
+    // 스택은 위에서 아래로 표시 (마지막 요소가 맨 위)
+    for (let i = items.length - 1; i >= 0; i--) {
+      const block = document.createElement('div');
+      block.className = 'stack-block';
+      block.textContent = typeof items[i] === 'object' ? items[i].label || JSON.stringify(items[i]) : items[i];
+      block.setAttribute('data-index', i);
+      if (i === items.length - 1) {
+        block.classList.add('stack-block-top');
+        const indicator = document.createElement('span');
+        indicator.className = 'stack-top-arrow';
+        indicator.textContent = ' ← Top';
+        block.appendChild(indicator);
+      }
+      this._stackEl.appendChild(block);
+    }
+  }
+
+  async animatePush(item, stack) {
+    this.render(stack);
+    const topBlock = this._stackEl.querySelector('.stack-block-top');
+    if (topBlock) {
+      topBlock.classList.add('stack-push-anim');
+      topBlock.style.borderLeftColor = this._options.pushColor;
+      await new Promise(r => setTimeout(r, this._options.animationDuration));
+      topBlock.classList.remove('stack-push-anim');
+    }
+  }
+
+  async animatePop(poppedItem, stack) {
+    const topBlock = this._stackEl.querySelector('.stack-block-top');
+    if (topBlock) {
+      topBlock.classList.add('stack-pop-anim');
+      topBlock.style.borderLeftColor = this._options.popColor;
+      await new Promise(r => setTimeout(r, this._options.animationDuration));
+    }
+    this.render(stack);
+  }
+
+  highlight(index) {
+    const blocks = this._stackEl.querySelectorAll('.stack-block');
+    blocks.forEach(b => b.classList.remove('stack-highlight'));
+    const target = this._stackEl.querySelector(`[data-index="${index}"]`);
+    if (target) target.classList.add('stack-highlight');
+  }
+
+  setLabel(text) {
+    this._labelEl.textContent = text;
+  }
+}
+
+</script>
+  <script>
+class TabManager {
+  constructor(containerEl) {
+    this._container = containerEl;
+    this._tabs = new Map();
+    this._activeTab = null;
+    this._navEl = document.createElement('nav');
+    this._navEl.className = 'tab-nav';
+    this._container.prepend(this._navEl);
+  }
+
+  registerTab(id, label, contentEl) {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    btn.textContent = label;
+    btn.setAttribute('data-tab', id);
+    btn.addEventListener('click', () => this.switchTo(id));
+    this._navEl.appendChild(btn);
+    this._tabs.set(id, { label, contentEl, btn });
+    contentEl.classList.add('tab-content');
+    contentEl.style.display = 'none';
+  }
+
+  switchTo(id) {
+    if (!this._tabs.has(id)) return;
+    this._tabs.forEach((tab, tabId) => {
+      if (tabId === id) {
+        tab.contentEl.style.display = 'block';
+        tab.btn.classList.add('tab-btn-active');
+      } else {
+        tab.contentEl.style.display = 'none';
+        tab.btn.classList.remove('tab-btn-active');
+      }
+    });
+    this._activeTab = id;
+  }
+
+  getActiveTab() {
+    return this._activeTab;
+  }
+}
+
+</script>
+  <script>
+class BasicDemo {
+  constructor(containerEl) {
+    this._container = containerEl;
+    this._stack = null;
+    this._visualizer = null;
+    this._logEl = null;
+  }
+
+  init() {
+    this._stack = new Stack(8);
+
+    // 컨트롤 영역
+    const controls = document.createElement('div');
+    controls.className = 'demo-controls';
+
+    this._input = document.createElement('input');
+    this._input.type = 'text';
+    this._input.placeholder = '값을 입력하세요';
+    this._input.className = 'demo-input';
+
+    const pushBtn = document.createElement('button');
+    pushBtn.textContent = 'Push';
+    pushBtn.className = 'btn btn-push';
+    pushBtn.addEventListener('click', () => this.handlePush());
+
+    const popBtn = document.createElement('button');
+    popBtn.textContent = 'Pop';
+    popBtn.className = 'btn btn-pop';
+    popBtn.addEventListener('click', () => this.handlePop());
+
+    const peekBtn = document.createElement('button');
+    peekBtn.textContent = 'Peek';
+    peekBtn.className = 'btn btn-peek';
+    peekBtn.addEventListener('click', () => this.handlePeek());
+
+    const clearBtn = document.createElement('button');
+    clearBtn.textContent = 'Clear';
+    clearBtn.className = 'btn btn-clear';
+    clearBtn.addEventListener('click', () => this.handleClear());
+
+    controls.appendChild(this._input);
+    controls.appendChild(pushBtn);
+    controls.appendChild(popBtn);
+    controls.appendChild(peekBtn);
+    controls.appendChild(clearBtn);
+
+    // 데모 레이아웃
+    const layout = document.createElement('div');
+    layout.className = 'demo-layout';
+
+    const leftPanel = document.createElement('div');
+    leftPanel.className = 'demo-panel demo-panel-left';
+
+    const desc = document.createElement('div');
+    desc.className = 'demo-description';
+    desc.innerHTML = '<h3>스택 기본 연산</h3><p>LIFO (Last In, First Out) 원리로 동작합니다.<br>마지막에 넣은 데이터가 가장 먼저 나옵니다.</p>';
+
+    leftPanel.appendChild(desc);
+    leftPanel.appendChild(controls);
+
+    this._logEl = document.createElement('div');
+    this._logEl.className = 'demo-log';
+    leftPanel.appendChild(this._logEl);
+
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'demo-panel demo-panel-right';
+
+    this._visualizer = new StackVisualizer(rightPanel, { labelText: 'Stack' });
+
+    layout.appendChild(leftPanel);
+    layout.appendChild(rightPanel);
+    this._container.appendChild(layout);
+
+    this._visualizer.render(this._stack);
+    this._addLog('스택이 초기화되었습니다.');
+  }
+
+  async handlePush() {
+    const value = this._input.value.trim();
+    if (!value) { this._addLog('⚠ 값을 입력하세요.'); return; }
+    if (this._stack.isFull()) { this._addLog('⚠ 스택이 가득 찼습니다! (Stack Overflow)'); return; }
+    this._stack.push(value);
+    await this._visualizer.animatePush(value, this._stack);
+    this._addLog('✅ Push: "' + value + '" → 스택 크기: ' + this._stack.size());
+    this._input.value = '';
+    this._input.focus();
+  }
+
+  async handlePop() {
+    if (this._stack.isEmpty()) { this._addLog('⚠ 스택이 비어있습니다! (Stack Underflow)'); return; }
+    const value = this._stack.pop();
+    await this._visualizer.animatePop(value, this._stack);
+    this._addLog('🔴 Pop: "' + value + '" ← 스택 크기: ' + this._stack.size());
+  }
+
+  handlePeek() {
+    if (this._stack.isEmpty()) { this._addLog('⚠ 스택이 비어있습니다!'); return; }
+    const value = this._stack.peek();
+    this._addLog('👁 Peek: "' + value + '" (제거하지 않음)');
+    this._visualizer.highlight(this._stack.size() - 1);
+  }
+
+  handleClear() {
+    this._stack.clear();
+    this._visualizer.render(this._stack);
+    this._addLog('🗑 스택을 비웠습니다.');
+  }
+
+  _addLog(msg) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.textContent = msg;
+    this._logEl.prepend(entry);
+    if (this._logEl.children.length > 10) {
+      this._logEl.removeChild(this._logEl.lastChild);
+    }
+  }
+}
+
+</script>
+  <script>
+class BrowserDemo {
+  constructor(containerEl) {
+    this._container = containerEl;
+    this._historyStack = null;
+    this._forwardStack = null;
+    this._currentPage = null;
+    this._historyViz = null;
+    this._forwardViz = null;
+    this._pageDisplay = null;
+    this._logEl = null;
+  }
+
+  init() {
+    this._historyStack = new Stack(10);
+    this._forwardStack = new Stack(10);
+    this._currentPage = 'google.com';
+
+    const layout = document.createElement('div');
+    layout.className = 'demo-layout';
+
+    // 좌측: 가상 브라우저
+    const leftPanel = document.createElement('div');
+    leftPanel.className = 'demo-panel demo-panel-left';
+
+    const desc = document.createElement('div');
+    desc.className = 'demo-description';
+    desc.innerHTML = '<h3>브라우저 뒤로가기 / 앞으로가기</h3><p>브라우저의 방문 기록은 스택으로 관리됩니다.<br>새 페이지 방문 시 현재 페이지가 히스토리 스택에 Push됩니다.</p>';
+    leftPanel.appendChild(desc);
+
+    // 브라우저 UI
+    const browserUI = document.createElement('div');
+    browserUI.className = 'browser-ui';
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'browser-toolbar';
+
+    const backBtn = document.createElement('button');
+    backBtn.textContent = '◀ 뒤로';
+    backBtn.className = 'btn btn-browser';
+    backBtn.addEventListener('click', () => this.goBack());
+
+    const fwdBtn = document.createElement('button');
+    fwdBtn.textContent = '앞으로 ▶';
+    fwdBtn.className = 'btn btn-browser';
+    fwdBtn.addEventListener('click', () => this.goForward());
+
+    this._urlInput = document.createElement('input');
+    this._urlInput.type = 'text';
+    this._urlInput.className = 'browser-url';
+    this._urlInput.placeholder = 'URL을 입력하세요';
+
+    const goBtn = document.createElement('button');
+    goBtn.textContent = '이동';
+    goBtn.className = 'btn btn-push';
+    goBtn.addEventListener('click', () => {
+      const url = this._urlInput.value.trim();
+      if (url) this.navigate(url);
+    });
+
+    toolbar.appendChild(backBtn);
+    toolbar.appendChild(fwdBtn);
+    toolbar.appendChild(this._urlInput);
+    toolbar.appendChild(goBtn);
+
+    this._pageDisplay = document.createElement('div');
+    this._pageDisplay.className = 'browser-page';
+    this._pageDisplay.textContent = this._currentPage;
+
+    browserUI.appendChild(toolbar);
+    browserUI.appendChild(this._pageDisplay);
+    leftPanel.appendChild(browserUI);
+
+    // 빠른 이동 버튼
+    const quickLinks = document.createElement('div');
+    quickLinks.className = 'quick-links';
+    ['naver.com', 'youtube.com', 'github.com', 'wikipedia.org'].forEach(url => {
+      const link = document.createElement('button');
+      link.textContent = url;
+      link.className = 'btn btn-link';
+      link.addEventListener('click', () => this.navigate(url));
+      quickLinks.appendChild(link);
+    });
+    leftPanel.appendChild(quickLinks);
+
+    this._logEl = document.createElement('div');
+    this._logEl.className = 'demo-log';
+    leftPanel.appendChild(this._logEl);
+
+    // 우측: 스택 시각화
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'demo-panel demo-panel-right';
+
+    const stacksContainer = document.createElement('div');
+    stacksContainer.className = 'stacks-dual';
+
+    const historyContainer = document.createElement('div');
+    historyContainer.className = 'stack-wrapper';
+    this._historyViz = new StackVisualizer(historyContainer, { labelText: '히스토리 스택 (뒤로)', pushColor: '#4ecca3' });
+
+    const forwardContainer = document.createElement('div');
+    forwardContainer.className = 'stack-wrapper';
+    this._forwardViz = new StackVisualizer(forwardContainer, { labelText: '포워드 스택 (앞으로)', pushColor: '#e6a23c' });
+
+    stacksContainer.appendChild(historyContainer);
+    stacksContainer.appendChild(forwardContainer);
+    rightPanel.appendChild(stacksContainer);
+
+    layout.appendChild(leftPanel);
+    layout.appendChild(rightPanel);
+    this._container.appendChild(layout);
+
+    this.updateUI();
+    this._addLog('브라우저가 시작되었습니다. 현재 페이지: ' + this._currentPage);
+  }
+
+  async navigate(url) {
+    this._historyStack.push(this._currentPage);
+    this._currentPage = url;
+    this._forwardStack.clear();
+    this.updateUI();
+    await this._historyViz.animatePush(url, this._historyStack);
+    this._addLog('🌐 이동: ' + url + ' (이전 페이지를 히스토리에 Push)');
+  }
+
+  async goBack() {
+    if (this._historyStack.isEmpty()) { this._addLog('⚠ 히스토리가 비어있습니다!'); return; }
+    this._forwardStack.push(this._currentPage);
+    this._currentPage = this._historyStack.pop();
+    this.updateUI();
+    this._addLog('◀ 뒤로: ' + this._currentPage + ' (히스토리에서 Pop)');
+  }
+
+  async goForward() {
+    if (this._forwardStack.isEmpty()) { this._addLog('⚠ 앞으로 갈 페이지가 없습니다!'); return; }
+    this._historyStack.push(this._currentPage);
+    this._currentPage = this._forwardStack.pop();
+    this.updateUI();
+    this._addLog('▶ 앞으로: ' + this._currentPage + ' (포워드에서 Pop)');
+  }
+
+  updateUI() {
+    this._pageDisplay.textContent = this._currentPage;
+    this._urlInput.value = '';
+    this._historyViz.render(this._historyStack);
+    this._forwardViz.render(this._forwardStack);
+  }
+
+  _addLog(msg) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.textContent = msg;
+    this._logEl.prepend(entry);
+    if (this._logEl.children.length > 10) this._logEl.removeChild(this._logEl.lastChild);
+  }
+}
+
+</script>
+  <script>
+class UndoRedoDemo {
+  constructor(containerEl) {
+    this._container = containerEl;
+    this._undoStack = null;
+    this._redoStack = null;
+    this._actions = [];
+    this._undoViz = null;
+    this._redoViz = null;
+    this._canvasEl = null;
+    this._logEl = null;
+    this._colorIndex = 0;
+    this._colors = ['#4ecca3', '#e94560', '#e6a23c', '#3498db', '#9b59b6', '#1abc9c', '#e74c3c', '#2ecc71'];
+  }
+
+  init() {
+    this._undoStack = new Stack(15);
+    this._redoStack = new Stack(15);
+
+    const layout = document.createElement('div');
+    layout.className = 'demo-layout';
+
+    const leftPanel = document.createElement('div');
+    leftPanel.className = 'demo-panel demo-panel-left';
+
+    const desc = document.createElement('div');
+    desc.className = 'demo-description';
+    desc.innerHTML = '<h3>Undo / Redo (실행 취소 / 재실행)</h3><p>텍스트 에디터, 그래픽 도구에서 Ctrl+Z / Ctrl+Y의 원리입니다.<br>작업을 수행하면 Undo 스택에 저장되고, 취소하면 Redo 스택으로 이동합니다.</p>';
+    leftPanel.appendChild(desc);
+
+    const controls = document.createElement('div');
+    controls.className = 'demo-controls';
+
+    const addBtn = document.createElement('button');
+    addBtn.textContent = '도형 추가';
+    addBtn.className = 'btn btn-push';
+    addBtn.addEventListener('click', () => this.executeAction());
+
+    const undoBtn = document.createElement('button');
+    undoBtn.textContent = 'Undo (Ctrl+Z)';
+    undoBtn.className = 'btn btn-pop';
+    undoBtn.addEventListener('click', () => this.undo());
+
+    const redoBtn = document.createElement('button');
+    redoBtn.textContent = 'Redo (Ctrl+Y)';
+    redoBtn.className = 'btn btn-push';
+    redoBtn.addEventListener('click', () => this.redo());
+
+    controls.appendChild(addBtn);
+    controls.appendChild(undoBtn);
+    controls.appendChild(redoBtn);
+    leftPanel.appendChild(controls);
+
+    this._canvasEl = document.createElement('div');
+    this._canvasEl.className = 'undo-canvas';
+    leftPanel.appendChild(this._canvasEl);
+
+    this._logEl = document.createElement('div');
+    this._logEl.className = 'demo-log';
+    leftPanel.appendChild(this._logEl);
+
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'demo-panel demo-panel-right';
+
+    const stacksContainer = document.createElement('div');
+    stacksContainer.className = 'stacks-dual';
+
+    const undoContainer = document.createElement('div');
+    undoContainer.className = 'stack-wrapper';
+    this._undoViz = new StackVisualizer(undoContainer, { labelText: 'Undo 스택', pushColor: '#4ecca3' });
+
+    const redoContainer = document.createElement('div');
+    redoContainer.className = 'stack-wrapper';
+    this._redoViz = new StackVisualizer(redoContainer, { labelText: 'Redo 스택', pushColor: '#e6a23c' });
+
+    stacksContainer.appendChild(undoContainer);
+    stacksContainer.appendChild(redoContainer);
+    rightPanel.appendChild(stacksContainer);
+
+    layout.appendChild(leftPanel);
+    layout.appendChild(rightPanel);
+    this._container.appendChild(layout);
+
+    this.updateUI();
+    this._addLog('캔버스가 준비되었습니다. 도형을 추가해보세요.');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'z') { e.preventDefault(); this.undo(); }
+      if (e.ctrlKey && e.key === 'y') { e.preventDefault(); this.redo(); }
+    });
+  }
+
+  executeAction() {
+    const color = this._colors[this._colorIndex % this._colors.length];
+    this._colorIndex++;
+    const shapes = ['●', '■', '▲', '◆'];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const action = { label: shape + ' ' + color.substring(1, 4), color: color, shape: shape, id: Date.now() };
+    this._actions.push(action);
+    this._undoStack.push(action);
+    this._redoStack.clear();
+    this.updateUI();
+    this._addLog('✅ 추가: ' + shape + ' (' + color + ')');
+  }
+
+  undo() {
+    if (this._undoStack.isEmpty()) { this._addLog('⚠ 되돌릴 작업이 없습니다!'); return; }
+    const action = this._undoStack.pop();
+    this._redoStack.push(action);
+    this._actions = this._actions.filter(a => a.id !== action.id);
+    this.updateUI();
+    this._addLog('↩ Undo: ' + action.shape + ' 제거 → Redo 스택으로 이동');
+  }
+
+  redo() {
+    if (this._redoStack.isEmpty()) { this._addLog('⚠ 재실행할 작업이 없습니다!'); return; }
+    const action = this._redoStack.pop();
+    this._undoStack.push(action);
+    this._actions.push(action);
+    this.updateUI();
+    this._addLog('↪ Redo: ' + action.shape + ' 복원 → Undo 스택으로 이동');
+  }
+
+  updateUI() {
+    this._canvasEl.innerHTML = '';
+    this._actions.forEach(action => {
+      const el = document.createElement('span');
+      el.className = 'canvas-shape';
+      el.textContent = action.shape;
+      el.style.color = action.color;
+      el.style.fontSize = '2rem';
+      this._canvasEl.appendChild(el);
+    });
+    if (this._actions.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'canvas-empty';
+      empty.textContent = '도형을 추가해보세요';
+      this._canvasEl.appendChild(empty);
+    }
+    this._undoViz.render(this._undoStack);
+    this._redoViz.render(this._redoStack);
+  }
+
+  _addLog(msg) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.textContent = msg;
+    this._logEl.prepend(entry);
+    if (this._logEl.children.length > 10) this._logEl.removeChild(this._logEl.lastChild);
+  }
+}
+
+</script>
+  <script>
+class CallStackDemo {
+  constructor(containerEl) {
+    this._container = containerEl;
+    this._callStack = null;
+    this._visualizer = null;
+    this._codeEl = null;
+    this._logEl = null;
+    this._currentStep = 0;
+    this._isRunning = false;
+    this._steps = [
+      { action: 'call', fn: 'main()', line: 0, desc: 'main() 함수 호출' },
+      { action: 'call', fn: 'greeting()', line: 1, desc: 'greeting() 함수 호출' },
+      { action: 'call', fn: 'sayHello()', line: 2, desc: 'sayHello() 함수 호출' },
+      { action: 'log', fn: 'console.log("안녕!")', line: 3, desc: 'console.log 실행' },
+      { action: 'return', fn: 'sayHello()', line: 2, desc: 'sayHello() 반환' },
+      { action: 'call', fn: 'sayBye()', line: 4, desc: 'sayBye() 함수 호출' },
+      { action: 'log', fn: 'console.log("잘가!")', line: 5, desc: 'console.log 실행' },
+      { action: 'return', fn: 'sayBye()', line: 4, desc: 'sayBye() 반환' },
+      { action: 'return', fn: 'greeting()', line: 1, desc: 'greeting() 반환' },
+      { action: 'return', fn: 'main()', line: 0, desc: 'main() 반환 - 스택 비어짐' }
+    ];
+    this._codeLines = [
+      'function main() {',
+      '  greeting();',
+      '  function sayHello() { console.log("안녕!"); }',
+      '  // → console.log("안녕!")',
+      '  function sayBye() { console.log("잘가!"); }',
+      '  // → console.log("잘가!")',
+      '}'
+    ];
+  }
+
+  init() {
+    this._callStack = new Stack(10);
+
+    const layout = document.createElement('div');
+    layout.className = 'demo-layout';
+
+    const leftPanel = document.createElement('div');
+    leftPanel.className = 'demo-panel demo-panel-left';
+
+    const desc = document.createElement('div');
+    desc.className = 'demo-description';
+    desc.innerHTML = '<h3>함수 호출 스택 (Call Stack)</h3><p>JavaScript 엔진은 함수 호출을 스택으로 관리합니다.<br>함수를 호출하면 Push, 반환하면 Pop됩니다.</p>';
+    leftPanel.appendChild(desc);
+
+    const controls = document.createElement('div');
+    controls.className = 'demo-controls';
+
+    const stepBtn = document.createElement('button');
+    stepBtn.textContent = '▶ 다음 단계';
+    stepBtn.className = 'btn btn-push';
+    stepBtn.addEventListener('click', () => this.step());
+
+    const autoBtn = document.createElement('button');
+    autoBtn.textContent = '⏩ 자동 실행';
+    autoBtn.className = 'btn btn-peek';
+    autoBtn.addEventListener('click', () => this.autoRun());
+
+    const resetBtn = document.createElement('button');
+    resetBtn.textContent = '↺ 리셋';
+    resetBtn.className = 'btn btn-clear';
+    resetBtn.addEventListener('click', () => this.reset());
+
+    controls.appendChild(stepBtn);
+    controls.appendChild(autoBtn);
+    controls.appendChild(resetBtn);
+    leftPanel.appendChild(controls);
+
+    // 코드 표시
+    this._codeEl = document.createElement('div');
+    this._codeEl.className = 'code-display';
+    this._codeLines.forEach((line, i) => {
+      const lineEl = document.createElement('div');
+      lineEl.className = 'code-line';
+      lineEl.setAttribute('data-line', i);
+      const numEl = document.createElement('span');
+      numEl.className = 'line-num';
+      numEl.textContent = (i + 1) + '';
+      const codeText = document.createElement('span');
+      codeText.className = 'line-code';
+      codeText.textContent = line;
+      lineEl.appendChild(numEl);
+      lineEl.appendChild(codeText);
+      this._codeEl.appendChild(lineEl);
+    });
+    leftPanel.appendChild(this._codeEl);
+
+    // 진행률
+    this._progressEl = document.createElement('div');
+    this._progressEl.className = 'step-progress';
+    this._progressEl.textContent = '단계: 0 / ' + this._steps.length;
+    leftPanel.appendChild(this._progressEl);
+
+    this._logEl = document.createElement('div');
+    this._logEl.className = 'demo-log';
+    leftPanel.appendChild(this._logEl);
+
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'demo-panel demo-panel-right';
+    this._visualizer = new StackVisualizer(rightPanel, { labelText: 'Call Stack' });
+
+    layout.appendChild(leftPanel);
+    layout.appendChild(rightPanel);
+    this._container.appendChild(layout);
+
+    this._visualizer.render(this._callStack);
+    this._addLog('▶ "다음 단계" 버튼을 눌러 실행하세요.');
+  }
+
+  async step() {
+    if (this._currentStep >= this._steps.length) {
+      this._addLog('✅ 모든 단계가 완료되었습니다!');
+      return;
+    }
+    const s = this._steps[this._currentStep];
+
+    // 코드 라인 하이라이트
+    this._codeEl.querySelectorAll('.code-line').forEach(l => l.classList.remove('code-line-active'));
+    const activeLine = this._codeEl.querySelector('[data-line="' + s.line + '"]');
+    if (activeLine) activeLine.classList.add('code-line-active');
+
+    if (s.action === 'call') {
+      this._callStack.push(s.fn);
+      await this._visualizer.animatePush(s.fn, this._callStack);
+      this._addLog('📥 Push: ' + s.fn + ' - ' + s.desc);
+    } else if (s.action === 'log') {
+      this._callStack.push(s.fn);
+      await this._visualizer.animatePush(s.fn, this._callStack);
+      this._addLog('📥 Push: ' + s.fn + ' - ' + s.desc);
+      await new Promise(r => setTimeout(r, 400));
+      this._callStack.pop();
+      await this._visualizer.animatePop(s.fn, this._callStack);
+      this._addLog('📤 Pop: ' + s.fn + ' (실행 완료)');
+    } else if (s.action === 'return') {
+      const fn = this._callStack.pop();
+      await this._visualizer.animatePop(fn, this._callStack);
+      this._addLog('📤 Pop: ' + fn + ' - ' + s.desc);
+    }
+
+    this._currentStep++;
+    this._progressEl.textContent = '단계: ' + this._currentStep + ' / ' + this._steps.length;
+  }
+
+  async autoRun() {
+    if (this._isRunning) return;
+    this._isRunning = true;
+    while (this._currentStep < this._steps.length && this._isRunning) {
+      await this.step();
+      await new Promise(r => setTimeout(r, 800));
+    }
+    this._isRunning = false;
+  }
+
+  reset() {
+    this._isRunning = false;
+    this._currentStep = 0;
+    this._callStack.clear();
+    this._visualizer.render(this._callStack);
+    this._codeEl.querySelectorAll('.code-line').forEach(l => l.classList.remove('code-line-active'));
+    this._progressEl.textContent = '단계: 0 / ' + this._steps.length;
+    this._logEl.innerHTML = '';
+    this._addLog('↺ 리셋되었습니다.');
+  }
+
+  _addLog(msg) {
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.textContent = msg;
+    this._logEl.prepend(entry);
+    if (this._logEl.children.length > 10) this._logEl.removeChild(this._logEl.lastChild);
+  }
+}
+
+</script>
+  <script>
+class App {
+  constructor() {
+    this._tabManager = null;
+    this._demos = {};
+  }
+
+  init() {
+    const appEl = document.getElementById('app');
+    const tabContainer = document.getElementById('tab-container');
+    this._tabManager = new TabManager(tabContainer);
+
+    this._tabManager.registerTab('basic', '기본 메커니즘', document.getElementById('basic-demo'));
+    this._tabManager.registerTab('browser', '브라우저 히스토리', document.getElementById('browser-demo'));
+    this._tabManager.registerTab('undo', 'Undo / Redo', document.getElementById('undo-redo-demo'));
+    this._tabManager.registerTab('callstack', 'Call Stack', document.getElementById('callstack-demo'));
+
+    this._tabManager.switchTo('basic');
+
+    this._demos.basic = new BasicDemo(document.getElementById('basic-demo'));
+    this._demos.browser = new BrowserDemo(document.getElementById('browser-demo'));
+    this._demos.undo = new UndoRedoDemo(document.getElementById('undo-redo-demo'));
+    this._demos.callstack = new CallStackDemo(document.getElementById('callstack-demo'));
+
+    Object.values(this._demos).forEach(demo => demo.init());
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const app = new App();
+  app.init();
+});
+
+</script>
+</body>
+</html>
